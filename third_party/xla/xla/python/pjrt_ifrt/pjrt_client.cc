@@ -1235,6 +1235,10 @@ absl::StatusOr<std::vector<ArrayRef>> PjRtClient::CopyArrays(
     }
     return new_arrays;
   }
+  if (!pjrt_client_->SupportsCrossHostTransfers()) {
+    return absl::UnimplementedError(
+        "Cross-host transfers are not supported by this backend.");
+  }
   return CopyArraysForCrossHost(arrays, src_devices, dst_devices, memory_kind);
 }
 
