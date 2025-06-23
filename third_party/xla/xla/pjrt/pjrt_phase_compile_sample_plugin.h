@@ -16,6 +16,12 @@ limitations under the License.
 #ifndef XLA_PJRT_PJRT_PHASE_COMPILE_SAMPLE_PLUGIN_H_
 #define XLA_PJRT_PJRT_PHASE_COMPILE_SAMPLE_PLUGIN_H_
 
+#include <string>
+
+#include "absl/status/statusor.h"
+#include "mlir/IR/BuiltinOps.h"
+#include "mlir/IR/MLIRContext.h"
+#include "mlir/IR/OwningOpRef.h"
 #include "xla/pjrt/c/pjrt_c_api_phase_compile_extension.h"
 
 namespace pjrt {
@@ -25,6 +31,26 @@ namespace phase_compile_sample_plugin {
 // to create a phase compile plugin. Specifically, it shows the declaration of
 // `PJRT_PhaseCompile_Extension` which contains all the functions that the
 // plugin needs to implement.
+
+// Helper class for serializing and deserializing StableHLO MLIR modules.
+// This is crucial for converting `PjRtPartialProgramProto` bytes to
+// actual MLIR modules and vice-versa, allowing programs to be transferred
+// between compilation phases.
+class StableHLOTypeSerialization {
+ public:
+  // Deserializes a StableHLO program from a string into an MLIR ModuleOp.
+  // Returns an error if deserialization fails (e.g., invalid artifact).
+  static absl::StatusOr<mlir::OwningOpRef<mlir::ModuleOp>> Deserialize(
+      const std::string& program, mlir::MLIRContext& context);
+
+  // Serializes an MLIR ModuleOp into a StableHLO bytecode string.
+  // Returns an error if serialization fails.
+  static absl::StatusOr<std::string> Serialize(
+      const mlir::OwningOpRef<mlir::ModuleOp>& module_op);
+
+ private:
+  StableHLOTypeSerialization() = delete;
+};
 
 // Creates a phase compile extension for the sample plugin.
 PJRT_PhaseCompile_Extension CreateSamplePhaseCompileExtension();
